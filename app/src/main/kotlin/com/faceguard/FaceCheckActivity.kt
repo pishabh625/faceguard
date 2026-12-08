@@ -8,6 +8,7 @@ import android.graphics.Bitmap
 import android.graphics.Color
 import android.graphics.Matrix
 import android.os.Bundle
+import android.os.SystemClock
 import android.view.Gravity
 import android.widget.TextView
 import androidx.activity.ComponentActivity
@@ -43,6 +44,8 @@ class FaceCheckActivity : ComponentActivity() {
     private var stored = emptyList<FloatArray>()
     private var threshold = Prefs.DEFAULT_THRESHOLD
     @Volatile private var best = -1f
+    private var lastFrame = 0L
+    private var faceFrames = 0
     private var done = false
 
     override fun onCreate(s: Bundle?) {
@@ -82,13 +85,21 @@ class FaceCheckActivity : ComponentActivity() {
 
     private fun analyze(p: ImageProxy) {
         try {
+            // ~4 fps is plenty for a 2.5 s check; the camera keeps streaming but skipped frames cost almost nothing.
+            val now = SystemClock.uptimeMillis()
+            if (now - lastFrame < FRAME_GAP_MS) return
+            lastFrame = now
             val rot = p.imageInfo.rotationDegrees
             val raw = p.toBitmap()
             val bmp: Bitmap = if (rot == 0) raw else
                 Bitmap.createBitmap(raw, 0, 0, raw.width, raw.height, Matrix().apply { postRotate(rot.toFloat()) }, true)
             // Every face in view counts: an adult next to the child must not hide the child.
-            for (e in FaceEngine.embedAll(this, bmp)) best = max(best, Embeddings.best(e, stored))
+            val faces = FaceEngine.embedAll(this, bmp)
+            for (e in faces) best = max(best, Embeddings.best(e, stored))
+            if (faces.isNotEmpty()) faceFrames++
             if (best >= threshold) runOnUiThread { end(true) }
+            // Faces seen clearly and none close to the child: stop early rather than burn the camera until the timeout.
+            else if (faceFrames >= CLEAR_FRAMES && best < threshold - CLEAR_MARGIN) runOnUiThread { end(false) }
         } catch (_: Exception) {
             // a bad frame is skipped; the timeout still ends the check
         } finally {
@@ -112,5 +123,8 @@ class FaceCheckActivity : ComponentActivity() {
 
     private companion object {
         const val TIMEOUT_MS = 2500L
+        const val FRAME_GAP_MS = 250L
+        const val CLEAR_FRAMES = 3
+        const val CLEAR_MARGIN = 0.15f
     }
 }

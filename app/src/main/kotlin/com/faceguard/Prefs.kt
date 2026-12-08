@@ -33,10 +33,15 @@ object Prefs {
     fun isPaused(c: Context): Boolean = pausedUntil(c) > System.currentTimeMillis()
 
     /** Ids of app groups switched off. */
-    fun disabled(c: Context): Set<String> = p(c).getStringSet("disabled", emptySet()) ?: emptySet()
+    // Cached: guards() runs on every accessibility event. Everything lives in one process, so writes here keep it fresh.
+    @Volatile private var disabledCache: Set<String>? = null
+
+    fun disabled(c: Context): Set<String> = disabledCache
+        ?: (p(c).getStringSet("disabled", emptySet()) ?: emptySet()).toSet().also { disabledCache = it }
     fun setGuarded(c: Context, id: String, on: Boolean) {
         val s = disabled(c).toMutableSet()
         if (on) s.remove(id) else s.add(id)
+        disabledCache = s
         p(c).edit().putStringSet("disabled", s).apply()
     }
 

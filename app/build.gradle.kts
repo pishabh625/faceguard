@@ -14,7 +14,8 @@ android {
         targetSdk = 34
         versionCode = 2
         versionName = "0.2.0"
-        ndk { abiFilters += listOf("arm64-v8a", "armeabi-v7a") }
+        // English only: drops the string tables of every library locale.
+        androidResources { localeFilters += "en" }
     }
 
     compileOptions {
@@ -22,6 +23,27 @@ android {
         targetCompatibility = JavaVersion.VERSION_11
     }
     kotlinOptions { jvmTarget = "11" }
+
+    // One small APK per ABI plus a universal one; phones install the matching split.
+    splits {
+        abi {
+            isEnable = true
+            reset()
+            include("arm64-v8a", "armeabi-v7a")
+            isUniversalApk = true
+        }
+    }
+
+    buildTypes {
+        release {
+            isMinifyEnabled = true
+            isShrinkResources = true
+            proguardFiles(getDefaultProguardFile("proguard-android-optimize.txt"), "proguard-rules.pro")
+            // Unsigned releases can't be installed; fall back to the debug key unless CI signs it.
+            signingConfig = signingConfigs.getByName("debug")
+        }
+    }
+    packaging { resources.excludes += listOf("/META-INF/*.version", "/META-INF/{AL2.0,LGPL2.1}", "DebugProbesKt.bin", "kotlin-tooling-metadata.json") }
     buildFeatures { compose = true }
 
     // The model is memory-mapped straight from the APK, so it must stay uncompressed.

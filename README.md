@@ -58,3 +58,8 @@ It is **not** in this repository because its license has not been verified. See
 ## License
 
 [Apache License 2.0](LICENSE). Third-party components and their licenses are listed in [NOTICE](NOTICE).
+
+## Size and battery
+
+- Release builds use R8 (minify + resource shrinking), English-only resources and per-ABI splits: the arm64 APK is about 25 MB (the debug APK was 61 MB). Most of the rest is ML Kit's detector and the face model.
+- Checks sample about 4 frames/s, stop early once faces are clearly not the child, and run half as often after four clean checks in the same app session. Guarded-app and face data are cached in memory.

@@ -21,6 +21,7 @@ class GuardService : AccessibilityService() {
     private var ticking = false
     private var lastPkg: String? = null
     private var lastCheck = 0L
+    private var clean = 0 // consecutive periodic checks that found no match
     private var keyboards = emptySet<String>()
 
     override fun onServiceConnected() {
@@ -40,6 +41,7 @@ class GuardService : AccessibilityService() {
             }
             if (pkg != lastPkg) {
                 lastPkg = pkg
+                clean = 0
                 check(cover = Prefs.cover(this))
                 startTick()
             }
@@ -52,7 +54,8 @@ class GuardService : AccessibilityService() {
 
     private val tick = object : Runnable {
         override fun run() {
-            val every = Prefs.intervalMs(this@GuardService)
+            // After a few clean checks the child is evidently not here: check half as often until the app is re-opened.
+            val every = Prefs.intervalMs(this@GuardService) * (if (clean >= CLEAN_BACKOFF) 2 else 1)
             if (checking) { h.postDelayed(this, every); return }
             val pkg = rootInActiveWindow?.packageName?.toString()
             if (pkg != null && Prefs.guards(this@GuardService, pkg) && !Prefs.isPaused(this@GuardService)) {
@@ -60,6 +63,7 @@ class GuardService : AccessibilityService() {
                 h.postDelayed(this, every)
             } else {
                 ticking = false
+                clean = 0
                 lastPkg = null // coming back (or the screen waking up) counts as a new launch
             }
         }
@@ -80,7 +84,7 @@ class GuardService : AccessibilityService() {
             h.removeCallbacks(watchdog)
             checking = false
             lastCheck = SystemClock.uptimeMillis()
-            if (match) block()
+            if (match) { clean = 0; block() } else clean++
         }
     }
 
@@ -93,6 +97,8 @@ class GuardService : AccessibilityService() {
         }
         lastPkg = null
     }
+
+    private companion object { const val CLEAN_BACKOFF = 4 }
 
     private fun onShortForm(pkg: String): Boolean {
         val markers = Targets.SHORT_FORM[pkg] ?: return false

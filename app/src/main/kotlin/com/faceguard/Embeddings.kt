@@ -32,12 +32,19 @@ object Embeddings {
 object Faces {
     private fun prefs(c: Context) = c.getSharedPreferences("faces", Context.MODE_PRIVATE)
 
-    fun all(c: Context): List<FloatArray> = Embeddings.decode(prefs(c).getString("e", "") ?: "")
+    @Volatile private var cache: List<FloatArray>? = null // parsed once; every check would otherwise re-parse the floats
+
+    fun all(c: Context): List<FloatArray> =
+        cache ?: Embeddings.decode(prefs(c).getString("e", "") ?: "").also { cache = it }
 
     fun add(c: Context, e: FloatArray) {
         val list = (all(c) + e).takeLast(Embeddings.MAX_STORED)
+        cache = list
         prefs(c).edit().putString("e", Embeddings.encode(list)).apply()
     }
 
-    fun clear(c: Context) = prefs(c).edit().clear().apply()
+    fun clear(c: Context) {
+        cache = emptyList()
+        prefs(c).edit().clear().apply()
+    }
 }
