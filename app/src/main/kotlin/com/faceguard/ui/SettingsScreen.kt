@@ -189,7 +189,9 @@ fun SettingsScreen(onBack: () -> Unit) {
     val takePic = rememberLauncherForActivityResult(ActivityResultContracts.TakePicture()) { ok -> if (ok) enroll(listOf(camUri)) }
     val pick = rememberLauncherForActivityResult(ActivityResultContracts.PickMultipleVisualMedia(5)) { enroll(it) }
     val askCam = rememberLauncherForActivityResult(ActivityResultContracts.RequestPermission()) { cam = it }
-    fun withCamera(action: () -> Unit) = if (cam) action() else askCam.launch(Manifest.permission.CAMERA)
+    // The permission dialog is not routed through startActivityForResult, so tell MainActivity it is not a Home press.
+    fun askCamera() { (ctx as? com.faceguard.MainActivity)?.opening = true; askCam.launch(Manifest.permission.CAMERA) }
+    fun withCamera(action: () -> Unit) = if (cam) action() else askCamera()
 
     val paused = pausedUntil > System.currentTimeMillis()
     val untilText = DateFormat.getTimeFormat(ctx).format(Date(pausedUntil))
@@ -301,7 +303,7 @@ fun SettingsScreen(onBack: () -> Unit) {
                     Icons.Default.Face, stringResource(R.string.camera_title), null,
                     trailing = {
                         if (cam) Text(stringResource(R.string.camera_allowed), color = MaterialTheme.colorScheme.primary)
-                        else TextButton(onClick = { askCam.launch(Manifest.permission.CAMERA) }) { Text(stringResource(R.string.camera_allow)) }
+                        else TextButton(onClick = { askCamera() }) { Text(stringResource(R.string.camera_allow)) }
                     },
                 )
             }

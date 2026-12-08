@@ -21,8 +21,21 @@ class MainActivity : ComponentActivity() {
         setContent { FaceGuardTheme { SettingsScreen(onBack = ::finishAndRemoveTask) } }
     }
 
+    // Set while this screen itself opens a picker, camera, permission dialog or system settings page: that is not Home/Recents.
+    @Volatile var opening = false
+
+    override fun onResume() {
+        super.onResume()
+        opening = false
+    }
+
+    override fun startActivityForResult(intent: android.content.Intent, requestCode: Int, options: Bundle?) {
+        opening = true
+        super.startActivityForResult(intent, requestCode, options)
+    }
+
     // Home or Recents pressed: close and forget this screen so it can never be found in Recents. Reopen with the code.
     override fun onUserLeaveHint() {
-        finishAndRemoveTask()
+        if (!opening) finishAndRemoveTask()
     }
 }
