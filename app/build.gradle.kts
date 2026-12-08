@@ -1,3 +1,5 @@
+import java.util.Properties
+
 plugins {
     id("com.android.application")
     id("org.jetbrains.kotlin.android")
@@ -11,7 +13,7 @@ android {
     defaultConfig {
         applicationId = "com.faceguard"
         minSdk = 29
-        targetSdk = 34
+        targetSdk = 35
         versionCode = 2
         versionName = "0.2.0"
         // English only: drops the string tables of every library locale.
@@ -34,13 +36,23 @@ android {
         }
     }
 
+    // Release key lives outside the repo (~/.faceguard); without it the release falls back to the debug key.
+    val ks = Properties().apply {
+        file("${System.getProperty("user.home")}/.faceguard/keystore.properties").takeIf { it.exists() }?.reader()?.use { load(it) }
+    }
+    signingConfigs {
+        if (ks.isNotEmpty()) create("release") {
+            storeFile = file(ks.getProperty("storeFile")); storePassword = ks.getProperty("storePassword")
+            keyAlias = ks.getProperty("keyAlias"); keyPassword = ks.getProperty("keyPassword")
+        }
+    }
+
     buildTypes {
         release {
             isMinifyEnabled = true
             isShrinkResources = true
             proguardFiles(getDefaultProguardFile("proguard-android-optimize.txt"), "proguard-rules.pro")
-            // Unsigned releases can't be installed; fall back to the debug key unless CI signs it.
-            signingConfig = signingConfigs.getByName("debug")
+            signingConfig = signingConfigs.findByName("release") ?: signingConfigs.getByName("debug")
         }
     }
     packaging { resources.excludes += listOf("/META-INF/*.version", "/META-INF/{AL2.0,LGPL2.1}", "DebugProbesKt.bin", "kotlin-tooling-metadata.json") }
