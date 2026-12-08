@@ -3,7 +3,6 @@
     <string name="app_name">Calculator</string>
     <string name="settings_name">FaceGuard</string>
     <string name="checking">Checking…</string>
-    <string name="blocked">Not for little ones. Time to play!</string>
     <string name="svc_desc">FaceGuard watches for social apps (WhatsApp, Facebook, Instagram, YouTube, Snapchat and similar). When one is open it briefly uses the front camera to check whether the registered child is using the phone. If so, it returns to the home screen. Nothing is saved or sent anywhere.</string>
     <string name="back">Back</string>
 

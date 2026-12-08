@@ -8,7 +8,6 @@ import android.os.SystemClock
 import android.view.accessibility.AccessibilityEvent
 import android.view.accessibility.AccessibilityNodeInfo
 import android.view.inputmethod.InputMethodManager
-import android.widget.Toast
 
 /**
  * Watches which app is in front. A guarded app opening, a Shorts/Reels page appearing, or the check
@@ -91,7 +90,6 @@ class GuardService : AccessibilityService() {
     private fun block() {
         val pkg = lastPkg
         performGlobalAction(GLOBAL_ACTION_HOME)
-        Toast.makeText(this, R.string.blocked, Toast.LENGTH_LONG).show()
         if (pkg != null) {
             h.postDelayed({ (getSystemService(ACTIVITY_SERVICE) as ActivityManager).killBackgroundProcesses(pkg) }, 800)
         }
