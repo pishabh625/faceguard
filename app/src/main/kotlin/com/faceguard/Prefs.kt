@@ -45,7 +45,20 @@ object Prefs {
         p(c).edit().putStringSet("disabled", s).apply()
     }
 
+    /** Packages the parent added beyond the predefined list. */
+    @Volatile private var customCache: Set<String>? = null
+
+    fun custom(c: Context): Set<String> = customCache
+        ?: (p(c).getStringSet("custom", emptySet()) ?: emptySet()).toSet().also { customCache = it }
+
+    fun setCustom(c: Context, pkg: String, on: Boolean) {
+        val s = if (on) custom(c) + pkg else custom(c) - pkg
+        customCache = s
+        p(c).edit().putStringSet("custom", s).apply()
+    }
+
     fun guards(c: Context, pkg: String): Boolean {
+        if (pkg in custom(c)) return true
         val g = Targets.group(pkg) ?: return false
         return g.id !in disabled(c)
     }

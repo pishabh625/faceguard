@@ -9,8 +9,7 @@ import android.graphics.Color
 import android.graphics.Matrix
 import android.os.Bundle
 import android.os.SystemClock
-import android.view.Gravity
-import android.widget.TextView
+import android.view.View
 import androidx.activity.ComponentActivity
 import androidx.activity.addCallback
 import androidx.camera.core.CameraSelector
@@ -52,14 +51,8 @@ class FaceCheckActivity : ComponentActivity() {
         super.onCreate(s)
         onBackPressedDispatcher.addCallback(this) { } // a quick Back press must not skip the check
         if (intent.getBooleanExtra("cover", false)) {
-            setContentView(
-                TextView(this).apply {
-                    setText(R.string.checking)
-                    setTextColor(Color.WHITE)
-                    gravity = Gravity.CENTER
-                    setBackgroundColor(Color.BLACK)
-                },
-            )
+            // Blank on purpose: any text or icon would give the app away.
+            setContentView(View(this).apply { setBackgroundColor(Color.BLACK) })
         }
         stored = Faces.all(this)
         threshold = Prefs.threshold(this)

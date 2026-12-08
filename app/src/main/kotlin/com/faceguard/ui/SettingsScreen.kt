@@ -4,6 +4,8 @@ import android.Manifest
 import android.content.ComponentName
 import android.content.Context
 import android.content.Intent
+import androidx.compose.foundation.lazy.LazyColumn
+import androidx.compose.foundation.lazy.items
 import android.content.pm.PackageManager
 import android.graphics.Bitmap
 import android.graphics.ImageDecoder
@@ -99,7 +101,7 @@ import kotlinx.coroutines.withContext
 import java.io.File
 import java.util.Date
 
-private enum class Dlg { Code, Apps, Interval, Sensitivity, Clear }
+private enum class Dlg { Code, Apps, Pick, Interval, Sensitivity, Clear }
 
 private fun hasCamera(c: Context) = c.checkSelfPermission(Manifest.permission.CAMERA) == PackageManager.PERMISSION_GRANTED
 
@@ -153,6 +155,7 @@ fun SettingsScreen(onBack: () -> Unit) {
     var hideCalc by remember { mutableStateOf(Prefs.hideCalculator(ctx)) }
     var pausedUntil by remember { mutableLongStateOf(Prefs.pausedUntil(ctx)) }
     var disabled by remember { mutableStateOf(Prefs.disabled(ctx)) }
+    var custom by remember { mutableStateOf(Prefs.custom(ctx)) }
     var dialog by remember { mutableStateOf<Dlg?>(null) }
 
     // Coming back from the system's Accessibility, battery or camera pages: re-read what they may have changed.
@@ -206,7 +209,7 @@ fun SettingsScreen(onBack: () -> Unit) {
         threshold > 0.65f -> stringResource(R.string.sens_less)
         else -> stringResource(R.string.sens_balanced)
     }
-    val onApps = Targets.GROUPS.count { it.id !in disabled }
+    val onApps = Targets.GROUPS.count { it.id !in disabled } + custom.size
 
     Scaffold(
         modifier = Modifier.nestedScroll(scroll.nestedScrollConnection),
@@ -251,7 +254,7 @@ fun SettingsScreen(onBack: () -> Unit) {
             }
 
             Section(stringResource(R.string.sec_protect)) {
-                Item(Icons.Default.CheckCircle, stringResource(R.string.apps_title), stringResource(R.string.apps_desc, onApps, Targets.GROUPS.size)) { dialog = Dlg.Apps }
+                Item(Icons.Default.CheckCircle, stringResource(R.string.apps_title), stringResource(R.string.apps_desc, onApps, Targets.GROUPS.size + custom.size)) { dialog = Dlg.Apps }
                 Item(Icons.Default.Refresh, stringResource(R.string.interval_title), stringResource(R.string.interval_desc, intervalLabel)) { dialog = Dlg.Interval }
                 Item(Icons.Default.Settings, stringResource(R.string.sens_title), sensLabel) { dialog = Dlg.Sensitivity }
                 Item(
@@ -320,10 +323,14 @@ fun SettingsScreen(onBack: () -> Unit) {
             Prefs.setCode(ctx, it); code = it; dialog = null
             say(ctx.getString(R.string.code_saved))
         }
-        Dlg.Apps -> AppsDialog(disabled, onToggle = { id, on ->
+        Dlg.Apps -> AppsDialog(disabled, custom.size, onToggle = { id, on ->
             Prefs.setGuarded(ctx, id, on)
             disabled = Prefs.disabled(ctx)
-        }, onDismiss = { dialog = null })
+        }, onMore = { dialog = Dlg.Pick }, onDismiss = { dialog = null })
+        Dlg.Pick -> PickAppsDialog(custom, onToggle = { pkg, on ->
+            Prefs.setCustom(ctx, pkg, on)
+            custom = Prefs.custom(ctx)
+        }, onDismiss = { dialog = Dlg.Apps })
         Dlg.Interval -> ChoiceDialog(
             stringResource(R.string.interval_dlg_title),
             listOf(
@@ -460,7 +467,7 @@ private fun CodeDialog(current: String, onDismiss: () -> Unit, onSave: (String) 
 }
 
 @Composable
-private fun AppsDialog(disabled: Set<String>, onToggle: (String, Boolean) -> Unit, onDismiss: () -> Unit) {
+private fun AppsDialog(disabled: Set<String>, customCount: Int, onToggle: (String, Boolean) -> Unit, onMore: () -> Unit, onDismiss: () -> Unit) {
     AlertDialog(
         onDismissRequest = onDismiss,
         title = { Text(stringResource(R.string.apps_dlg_title)) },
@@ -474,6 +481,43 @@ private fun AppsDialog(disabled: Set<String>, onToggle: (String, Boolean) -> Uni
                     ) {
                         Checkbox(checked = on, onCheckedChange = null, modifier = Modifier.padding(12.dp))
                         Text(g.name)
+                    }
+                }
+                Row(Modifier.fillMaxWidth().clickable(onClick = onMore).padding(12.dp), verticalAlignment = Alignment.CenterVertically) {
+                    Column(Modifier.weight(1f)) {
+                        Text(stringResource(R.string.apps_more))
+                        Text(stringResource(R.string.apps_more_desc, customCount), style = MaterialTheme.typography.bodySmall)
+                    }
+                }
+            }
+        },
+        confirmButton = { TextButton(onClick = onDismiss) { Text(stringResource(R.string.close)) } },
+    )
+}
+
+/** Any installed app with a launcher icon, so the parent can guard apps the predefined list misses. */
+@Composable
+private fun PickAppsDialog(custom: Set<String>, onToggle: (String, Boolean) -> Unit, onDismiss: () -> Unit) {
+    val ctx = LocalContext.current
+    val apps = remember {
+        val pm = ctx.packageManager
+        val known = Targets.GROUPS.flatMap { it.packages }.toSet() + ctx.packageName
+        pm.queryIntentActivities(Intent(Intent.ACTION_MAIN).addCategory(Intent.CATEGORY_LAUNCHER), 0)
+            .map { it.activityInfo.packageName to it.loadLabel(pm).toString() }
+            .filter { it.first !in known }
+            .distinctBy { it.first }
+            .sortedBy { it.second.lowercase() }
+    }
+    AlertDialog(
+        onDismissRequest = onDismiss,
+        title = { Text(stringResource(R.string.apps_pick_title)) },
+        text = {
+            LazyColumn {
+                items(apps, key = { it.first }) { (pkg, label) ->
+                    val on = pkg in custom
+                    Row(Modifier.fillMaxWidth().clickable { onToggle(pkg, !on) }, verticalAlignment = Alignment.CenterVertically) {
+                        Checkbox(checked = on, onCheckedChange = null, modifier = Modifier.padding(12.dp))
+                        Text(label)
                     }
                 }
             }
