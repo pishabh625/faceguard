@@ -1,0 +1,17 @@
+FaceGuard
+Copyright 2026 FaceGuard contributors
+
+This product is licensed under the Apache License, Version 2.0 (see LICENSE).
+
+Third-party components used at build time (not part of this repository):
+
+  - AndroidX (Activity, Lifecycle, Camera / CameraX)   Apache License 2.0
+  - Jetpack Compose and Material 3                      Apache License 2.0
+  - Kotlin standard library and coroutines              Apache License 2.0
+  - TensorFlow Lite                                     Apache License 2.0
+  - Google ML Kit Face Detection (bundled model)        Google ML Kit terms of service
+                                                        (proprietary, NOT free software)
+
+The face-recognition model (mobile_face_net.tflite) is deliberately not included in
+this repository because its license has not been verified. Check the license of any
+model you add before redistributing builds that contain it.

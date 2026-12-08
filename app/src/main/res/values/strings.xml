@@ -1,0 +1,106 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">Calculator</string>
+    <string name="settings_name">FaceGuard</string>
+    <string name="checking">Checking…</string>
+    <string name="blocked">Not for little ones. Time to play!</string>
+    <string name="svc_desc">FaceGuard watches for social apps (WhatsApp, Facebook, Instagram, YouTube, Snapchat and similar). When one is open it briefly uses the front camera to check whether the registered child is using the phone. If so, it returns to the home screen. Nothing is saved or sent anywhere.</string>
+    <string name="back">Back</string>
+
+    <!-- Calculator -->
+    <string name="calc_history">History</string>
+    <string name="calc_clear_all">Clear all</string>
+    <string name="calc_empty">No calculations yet</string>
+    <string name="calc_error">Can\'t calculate</string>
+    <string name="calc_delete">Delete</string>
+
+    <!-- Status card -->
+    <string name="hero_on_title">Guard is on</string>
+    <string name="hero_on_desc">Social apps close when the registered child is using this phone.</string>
+    <string name="hero_off_title">Guard is off</string>
+    <string name="hero_off_desc">Turn it on in Accessibility settings so FaceGuard can watch for social apps.</string>
+    <string name="hero_paused_title">Guard is paused</string>
+    <string name="hero_paused_desc">Social apps open normally until %1$s.</string>
+    <string name="turn_on">Turn on guard</string>
+
+    <!-- Child's face -->
+    <string name="sec_face">Child\'s face</string>
+    <string name="photos_title">Registered photos</string>
+    <string name="photos_desc">%1$d registered. 3 to 5 clear photos work best.</string>
+    <string name="take_title">Take a photo</string>
+    <string name="take_desc">Opens the camera</string>
+    <string name="gallery_title">Choose from gallery</string>
+    <string name="gallery_desc">Up to 5 photos, one face in each</string>
+    <string name="test_title">Test the check</string>
+    <string name="test_desc">See how closely the camera matches a registered face</string>
+    <string name="remove_title">Remove all faces</string>
+    <string name="remove_desc">Deletes every saved face from this phone</string>
+
+    <!-- Protection -->
+    <string name="sec_protect">Protection</string>
+    <string name="apps_title">Guarded apps</string>
+    <string name="apps_desc">%1$d of %2$d apps on</string>
+    <string name="interval_title">Check while an app is open</string>
+    <string name="interval_desc">Every %1$s</string>
+    <string name="interval_15">15 seconds</string>
+    <string name="interval_30">30 seconds</string>
+    <string name="interval_60">1 minute</string>
+    <string name="interval_120">2 minutes</string>
+    <string name="sens_title">Sensitivity</string>
+    <string name="sens_more">Block more often</string>
+    <string name="sens_balanced">Balanced</string>
+    <string name="sens_less">Block less often</string>
+    <string name="cover_title">Cover the screen while checking</string>
+    <string name="cover_desc">A black screen for about 2 seconds when a social app opens</string>
+    <string name="pause_title">Pause guard</string>
+    <string name="pause_off_desc">Let an adult use social apps for 1 hour</string>
+    <string name="pause_on_desc">Paused until %1$s</string>
+
+    <!-- Keep running -->
+    <string name="sec_run">Keep running</string>
+    <string name="battery_title">No battery limits</string>
+    <string name="battery_on_desc">Allowed. The phone will not stop FaceGuard to save battery.</string>
+    <string name="battery_off_desc">Tap to allow, so the phone does not stop FaceGuard in the background.</string>
+    <string name="autostart_title">Auto-start and background settings</string>
+    <string name="autostart_desc">Opens your phone maker\'s page. Allow auto-start and background activity.</string>
+    <string name="reboot_title">After a restart</string>
+    <string name="reboot_desc">Starts again by itself, as long as it is turned on in Accessibility settings.</string>
+
+    <!-- Access and privacy -->
+    <string name="sec_access">Access and privacy</string>
+    <string name="code_title">Secret code</string>
+    <string name="code_desc">Calculator: type %1$s then =\nDialer: *#*#%1$s#*#*</string>
+    <string name="recents_title">Hide calculator from recent apps</string>
+    <string name="recents_desc">The FaceGuard screen is never kept in recent apps</string>
+    <string name="camera_title">Camera access</string>
+    <string name="camera_allowed">Allowed</string>
+    <string name="camera_allow">Allow</string>
+
+    <!-- About -->
+    <string name="sec_about">About</string>
+    <string name="about_title">How FaceGuard works</string>
+    <string name="disclosure">While a social app is open, FaceGuard briefly turns on the front camera to see whether the registered child is holding the phone. If so, the app is closed. Face data stays on this phone and is never sent anywhere. The camera light or dot you see on screen is this check.</string>
+
+    <!-- Dialogs -->
+    <string name="code_dlg_title">Secret code</string>
+    <string name="code_dlg_help">4 to 8 digits. Type it on the calculator and press =, or dial *#*#code#*#* in the phone app.</string>
+    <string name="code_dlg_field">Code</string>
+    <string name="code_dlg_error">Use 4 to 8 digits</string>
+    <string name="save">Save</string>
+    <string name="cancel">Cancel</string>
+    <string name="close">Close</string>
+    <string name="remove_dlg_title">Remove all faces?</string>
+    <string name="remove_dlg_body">FaceGuard will stop recognizing the child until you register again.</string>
+    <string name="remove_confirm">Remove</string>
+    <string name="apps_dlg_title">Guarded apps</string>
+    <string name="interval_dlg_title">Check while an app is open</string>
+    <string name="sens_dlg_title">Sensitivity</string>
+
+    <!-- Messages -->
+    <string name="added">Added %1$d of %2$d photos. Each photo needs exactly one clear face.</string>
+    <string name="test_result">Similarity %1$.2f: %2$s</string>
+    <string name="test_match">match, the app would close</string>
+    <string name="test_none">no match, the app is allowed</string>
+    <string name="code_saved">Secret code changed</string>
+    <string name="faces_removed">Registered faces removed</string>
+</resources>

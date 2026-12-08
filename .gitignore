@@ -1,0 +1,7 @@
+build/
+.gradle/
+.kotlin/
+local.properties
+app/src/main/assets/models/*.tflite
+*.jks
+*.keystore
