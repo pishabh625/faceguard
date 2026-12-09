@@ -22,7 +22,7 @@ object Prefs {
     fun threshold(c: Context): Float = p(c).getFloat("threshold", DEFAULT_THRESHOLD)
     fun setThreshold(c: Context, v: Float) = p(c).edit().putFloat("threshold", v).apply()
 
-    fun cover(c: Context): Boolean = p(c).getBoolean("cover", true)
+    fun cover(c: Context): Boolean = p(c).getBoolean("cover", false)
     fun setCover(c: Context, v: Boolean) = p(c).edit().putBoolean("cover", v).apply()
 
     fun hideCalculator(c: Context): Boolean = p(c).getBoolean("hideCalc", true)

@@ -10,6 +10,7 @@ import android.graphics.Matrix
 import android.os.Bundle
 import android.os.SystemClock
 import android.view.View
+import android.view.WindowManager
 import androidx.activity.ComponentActivity
 import androidx.activity.addCallback
 import androidx.camera.core.CameraSelector
@@ -53,6 +54,9 @@ class FaceCheckActivity : ComponentActivity() {
         if (intent.getBooleanExtra("cover", false)) {
             // Blank on purpose: any text or icon would give the app away.
             setContentView(View(this).apply { setBackgroundColor(Color.BLACK) })
+        } else {
+            // Seamless: nothing drawn, and touches and focus stay with the app underneath.
+            window.addFlags(WindowManager.LayoutParams.FLAG_NOT_FOCUSABLE or WindowManager.LayoutParams.FLAG_NOT_TOUCHABLE)
         }
         stored = Faces.all(this)
         threshold = Prefs.threshold(this)

@@ -48,8 +48,8 @@
     <string name="sens_more">Block more often</string>
     <string name="sens_balanced">Balanced</string>
     <string name="sens_less">Block less often</string>
-    <string name="cover_title">Cover the screen while checking</string>
-    <string name="cover_desc">A blank black screen for about 2 seconds when a guarded app opens</string>
+    <string name="cover_title">Cover the screen when an app opens</string>
+    <string name="cover_desc">Off is seamless: a child may see the app for a second before it closes. Re-checks never cover the screen</string>
     <string name="pause_title">Pause guard</string>
     <string name="pause_off_desc">Let an adult use social apps for 1 hour</string>
     <string name="pause_on_desc">Paused until %1$s</string>
